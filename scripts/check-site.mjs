@@ -8,6 +8,7 @@ import {
   chooseRole,
   clearRole,
   isComplete,
+  roleFromSearch,
 } from "../src/lib/checklist.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
@@ -67,6 +68,11 @@ function checkStore() {
   assertStore("extra id does not block", isComplete({ role: "pelajar", done: { pelajar: ["kata-sandi", "old"] } }, "pelajar", ["kata-sandi"]) === true);
   assertStore("missing id blocks", isComplete(marked, "pelajar", ["kata-sandi", "jejak-akun"]) === false);
   assertStore("key", STORAGE_KEY === "cek-dulu-checklist-v1");
+  assertStore("search empty", roleFromSearch("") === null);
+  assertStore("search missing", roleFromSearch(null) === null);
+  assertStore("search role", roleFromSearch("?peran=pelajar") === "pelajar");
+  assertStore("search bare", roleFromSearch("peran=ortu") === "ortu");
+  assertStore("search unknown", roleFromSearch("?peran=nope") === null);
 }
 
 checkStore();
@@ -133,6 +139,18 @@ const baselineCount = body.split(BASELINE).length - 1;
 if (baselineCount < 11) fail(`Baseline sentence appears ${baselineCount} times in the body.`);
 if (!body.includes(DONE)) fail("Home is missing the done sentence.");
 if (!body.includes(SCRIPT_NOTE)) fail("Home is missing the script note.");
+if (body.indexOf(SCRIPT_NOTE) > body.indexOf("Kamu yang mana hari ini?")) {
+  fail("The script note is not before the role question.");
+}
+if (!body.includes("Tanda ini hanya untuk peran yang sedang terbuka.")) {
+  fail("Home does not say marks belong to the open role.");
+}
+if (!body.includes('class="report-note"')) fail("Report notes are not separated from their labels.");
+if (!body.includes("Dasar langkah ini")) fail("Home is missing the standards heading.");
+if (!body.includes("data-progress")) fail("Home is missing the progress line.");
+if (!body.includes("data-done-live")) fail("Home is missing the done announcement.");
+if (body.includes("buka halaman data orang lain")) fail("Home still points at a missing page.");
+if (!body.includes("?peran=")) fail("Role choices do not keep the role in the address.");
 if (!body.includes('role="checkbox"') || !body.includes("Saya mengerti")) {
   fail("Home is missing the checklist mark.");
 }
@@ -186,6 +204,9 @@ for (const id of roleIds) {
     if (!chunk.includes(topic.why)) fail(`${id} ${topic.id} is missing why`);
     if (!chunk.includes(topic.law)) fail(`${id} ${topic.id} is missing law`);
     if (!chunk.includes("Kalau sudah terlanjur")) fail(`${id} ${topic.id} is missing the report heading`);
+    if (chunk.indexOf("Kalau sudah terlanjur") > chunk.indexOf(topic.law)) {
+      fail(`${id} ${topic.id} puts the standards note before the recovery steps`);
+    }
     for (const step of topic.already) {
       if (!chunk.includes(step)) fail(`${id} ${topic.id} is missing an already step`);
     }

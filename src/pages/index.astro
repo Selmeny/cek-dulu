@@ -3,14 +3,29 @@ import Base from "../layouts/Base.astro";
 import ChecklistItem from "../components/ChecklistItem.astro";
 import { roles } from "../data/roles";
 import { forRole, loadSituations } from "../lib/situations";
+import { href } from "../lib/href";
 
 const situations = await loadSituations();
 const baseline = "Ini daftar minimum yang perlu kamu lakukan untuk jaga diri. Ini bukan jaminan aman dari semua serangan.";
 const doneLine = "Kamu selesai untuk peran ini.";
+const markHint =
+  "Buka satu baris. Centang Saya mengerti kalau langkah itu sudah kamu lakukan. Tanda ini hanya untuk peran yang sedang terbuka.";
+const roleIds = roles.map((role) => role.id);
+const home = href("/");
 ---
 
 <Base title="Cek Dulu" description={baseline}>
+  <script slot="head" is:inline define:vars={{ roleIds }}>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var role = params.get("peran");
+      document.documentElement.dataset.boot = roleIds.indexOf(role) === -1 ? "picker" : role;
+    })();
+  </script>
   <div data-checklist-root>
+    <noscript>
+      <p>Tanda centang butuh skrip. Kamu tetap bisa baca setiap daftar.</p>
+    </noscript>
     <section data-role-picker>
       <h1>Kamu yang mana hari ini?</h1>
       <p class="lead">{baseline}</p>
@@ -18,10 +33,11 @@ const doneLine = "Kamu selesai untuk peran ini.";
         {
           roles.map((role) => (
             <li>
-              <button type="button" class="role-card" data-choose-role={role.id}>
+              <a class="role-card" data-choose-role={role.id} href={`${home}?peran=${role.id}`}>
                 <strong>{role.title}</strong>
                 <span>{role.line}</span>
-              </button>
+                <span data-role-progress hidden></span>
+              </a>
             </li>
           ))
         }
@@ -30,9 +46,11 @@ const doneLine = "Kamu selesai untuk peran ini.";
     {
       roles.map((role) => (
         <section data-role-list={role.id} aria-labelledby={`role-${role.id}`}>
-          <h2 id={`role-${role.id}`}>{role.title}</h2>
+          <h1 class="role-title" id={`role-${role.id}`}>{role.title}</h1>
           <p class="lead">{baseline}</p>
-          <button type="button" data-role-switch>Ganti peran</button>
+          <p class="mark-hint">{markHint}</p>
+          <p class="progress-line" data-progress aria-live="polite" aria-atomic="true"></p>
+          <a data-role-switch href={home}>Ganti peran</a>
           {forRole(situations, role.id).map((item) => (
             <ChecklistItem item={item} />
           ))}
@@ -40,12 +58,11 @@ const doneLine = "Kamu selesai untuk peran ini.";
             <p>{doneLine}</p>
             <p>{baseline}</p>
           </div>
+          <p class="sr-only" data-done-live aria-live="polite"></p>
+          <a data-role-switch href={home}>Ganti peran</a>
         </section>
       ))
     }
-    <noscript>
-      <p>Tanda centang butuh skrip. Kamu tetap bisa baca setiap daftar.</p>
-    </noscript>
   </div>
   <script>
     import {
@@ -56,8 +73,10 @@ const doneLine = "Kamu selesai untuk peran ini.";
       chooseRole,
       clearRole,
       isComplete,
+      roleFromSearch,
     } from "../lib/checklist.mjs";
 
+    const DONE_TEXT = "Kamu selesai untuk peran ini.";
     const root = document.querySelector("[data-checklist-root]");
     const picker = document.querySelector("[data-role-picker]");
     const lists = [...document.querySelectorAll("[data-role-list]")];
@@ -65,22 +84,31 @@ const doneLine = "Kamu selesai untuk peran ini.";
 
     function ready() {
       if (!root || !picker || lists.length !== 5 || choosers.length !== 5) return false;
+      if (!picker.querySelector("h1")) return false;
+      for (const card of choosers) {
+        if (!card.querySelector("[data-role-progress]")) return false;
+      }
       for (const list of lists) {
         const topics = [...list.querySelectorAll("[data-topic]")];
         if (topics.length < 1) return false;
         if (!list.querySelector("[data-role-switch]")) return false;
         if (!list.querySelector("[data-done-line]")) return false;
+        if (!list.querySelector("[data-done-live]")) return false;
+        if (!list.querySelector("[data-progress]")) return false;
+        if (!list.querySelector("h1")) return false;
         for (const topic of topics) {
           if (!topic.querySelector("[data-mark]")) return false;
           if (!topic.querySelector("[data-done-flag]")) return false;
+          if (!topic.querySelector("[data-title]")) return false;
         }
       }
       return true;
     }
 
-    if (ready()) {
-      document.documentElement.dataset.checklist = "on";
-
+    if (!ready()) {
+      delete document.documentElement.dataset.boot;
+      delete document.documentElement.dataset.checklist;
+    } else {
       function readRaw() {
         try {
           return localStorage.getItem(STORAGE_KEY);
@@ -97,42 +125,61 @@ const doneLine = "Kamu selesai untuk peran ini.";
         }
       }
 
-      let store = parseStore(readRaw());
+      function pageTitle(role) {
+        if (!role) return "Cek Dulu";
+        const heading = document.getElementById(`role-${role}`);
+        const name = heading ? heading.textContent.trim() : "";
+        return name ? `${name} — Cek Dulu` : "Cek Dulu";
+      }
 
-      function apply(next) {
+      let store = parseStore(readRaw());
+      const opened = roleFromSearch(location.search);
+      store = opened ? chooseRole(store, opened) : clearRole(store);
+
+      function apply(next, notify) {
         store = next;
+        document.title = pageTitle(store.role);
         for (const list of lists) {
           const role = list.dataset.roleList;
           const topics = [...list.querySelectorAll("[data-topic]")];
           const ids = topics.map((topic) => topic.dataset.topic);
           const marks = new Set(store.done[role] ?? []);
+          let count = 0;
           for (const topic of topics) {
             const done = marks.has(topic.dataset.topic);
-            const button = topic.querySelector("[data-mark]");
-            const flag = topic.querySelector("[data-done-flag]");
-            button.setAttribute("aria-checked", done ? "true" : "false");
-            flag.hidden = !done;
+            if (done) count += 1;
+            const title = topic.querySelector("[data-title]").textContent.trim();
+            const summary = topic.querySelector("summary");
+            topic.querySelector("[data-mark]").setAttribute("aria-checked", done ? "true" : "false");
+            topic.querySelector("[data-done-flag]").hidden = !done;
+            if (done) summary.setAttribute("aria-label", `${title}. Sudah`);
+            else summary.removeAttribute("aria-label");
           }
-          list.querySelector("[data-done-line]").classList.toggle("is-shown", isComplete(store, role, ids));
+          const doneEl = list.querySelector("[data-done-line]");
+          const complete = isComplete(store, role, ids);
+          const wasComplete = doneEl.classList.contains("is-shown");
+          doneEl.classList.toggle("is-shown", complete);
+          if (notify && wasComplete !== complete) {
+            list.querySelector("[data-done-live]").textContent = complete ? DONE_TEXT : "";
+          }
+          list.querySelector("[data-progress]").textContent = `${count} dari ${ids.length} sudah.`;
           list.classList.toggle("is-shown", store.role === role);
+        }
+        for (const card of choosers) {
+          const role = card.dataset.chooseRole;
+          const list = lists.find((item) => item.dataset.roleList === role);
+          const slot = card.querySelector("[data-role-progress]");
+          if (!list || !slot) continue;
+          const ids = [...list.querySelectorAll("[data-topic]")].map((topic) => topic.dataset.topic);
+          const marks = new Set(store.done[role] ?? []);
+          const count = ids.filter((id) => marks.has(id)).length;
+          slot.hidden = count === 0;
+          slot.textContent = count === 0 ? "" : `${count} dari ${ids.length} sudah.`;
         }
         picker.classList.toggle("is-shown", store.role === null);
       }
 
-      for (const button of choosers) {
-        button.addEventListener("click", () => {
-          const next = chooseRole(store, button.dataset.chooseRole);
-          writeStore(next);
-          apply(next);
-        });
-      }
-
       for (const list of lists) {
-        list.querySelector("[data-role-switch]").addEventListener("click", () => {
-          const next = clearRole(store);
-          writeStore(next);
-          apply(next);
-        });
         for (const button of list.querySelectorAll("[data-mark]")) {
           button.addEventListener("click", () => {
             const role = list.dataset.roleList;
@@ -140,12 +187,15 @@ const doneLine = "Kamu selesai untuk peran ini.";
             const done = (store.done[role] ?? []).includes(topic);
             const next = done ? markUndone(store, role, topic) : markDone(store, role, topic);
             writeStore(next);
-            apply(next);
+            apply(next, true);
           });
         }
       }
 
-      apply(store);
+      writeStore(store);
+      apply(store, false);
+      document.documentElement.dataset.checklist = "on";
+      delete document.documentElement.dataset.boot;
     }
   </script>
 </Base>

@@ -825,6 +825,7 @@ fieldset {
   }
 }
 
+a.role-card,
 button.role-card {
   width: 100%;
   font: inherit;
@@ -832,6 +833,11 @@ button.role-card {
   align-items: stretch;
   justify-content: flex-start;
   cursor: pointer;
+}
+
+.role-card [data-role-progress] {
+  color: var(--green);
+  font-weight: 700;
 }
 
 html[data-checklist] [data-role-picker],
@@ -850,6 +856,59 @@ html[data-checklist] [data-role-list].is-shown {
 
 html[data-checklist] .done-line.is-shown {
   display: block;
+  margin-top: 1rem;
+  padding: 0.95rem 1rem 0.85rem;
+  background: var(--action);
+  color: var(--action-ink);
+  border-radius: 16px;
+}
+
+html[data-checklist] .done-line.is-shown p {
+  margin: 0.35rem 0;
+}
+
+h1.role-title {
+  font-family: var(--font-ui);
+  font-weight: 750;
+  font-variation-settings: normal;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  margin: 0 0 0.55rem;
+  scroll-margin-top: 5rem;
+}
+
+.mark-hint {
+  max-width: 38rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.progress-line {
+  font-weight: 750;
+  margin: 0.35rem 0 0.75rem;
+}
+
+.basis {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.98rem;
+}
+
+.basis h3 {
+  margin: 1rem 0 0.35rem;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.basis p {
+  margin: 0.45rem 0;
+}
+
+.report-note {
+  display: block;
+  margin-top: 0.2rem;
 }
 
 details[data-topic] {
@@ -910,7 +969,38 @@ button.mark[aria-checked="true"] .mark-box::after {
   transform: rotate(45deg);
 }
 
-[data-role-switch] {
-  min-height: 44px;
+a[data-role-switch] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
   margin-top: 0.75rem;
+  padding: 0.55rem 1.15rem;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a[data-role-switch]:hover {
+  background: var(--action);
+}
+
+html[data-boot="picker"] [data-role-list] {
+  display: none;
+}
+
+html[data-boot="ponsel"] [data-role-picker],
+html[data-boot="uang"] [data-role-picker],
+html[data-boot="penjual"] [data-role-picker],
+html[data-boot="pelajar"] [data-role-picker],
+html[data-boot="ortu"] [data-role-picker],
+html[data-boot="ponsel"] [data-role-list]:not([data-role-list="ponsel"]),
+html[data-boot="uang"] [data-role-list]:not([data-role-list="uang"]),
+html[data-boot="penjual"] [data-role-list]:not([data-role-list="penjual"]),
+html[data-boot="pelajar"] [data-role-list]:not([data-role-list="pelajar"]),
+html[data-boot="ortu"] [data-role-list]:not([data-role-list="ortu"]) {
+  display: none;
 }

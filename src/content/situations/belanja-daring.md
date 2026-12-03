@@ -25,5 +25,5 @@ sources:
   - csfAt
   - iasc
 check: "Saya bayar belanja online di dalam aplikasi belanja kalau barangnya ada di sana."
-law: "Untuk pembeli, langkah ini saran, bukan kewajiban undang-undang. Kalau kamu penjual dan simpan data pembeli, buka halaman data orang lain. Di sana ada kewajiban Undang-Undang Nomor 27 Tahun 2022."
+law: "Untuk pembeli, langkah ini saran, bukan kewajiban undang-undang. Kalau kamu simpan data pembeli, Undang-Undang Nomor 27 Tahun 2022 mewajibkan data itu dijaga. Langkah untuk menjaga data pembeli ada di peran penjual."
 ---
