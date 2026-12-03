@@ -53,3 +53,10 @@ export function isComplete(store, role, topicIds) {
   const marks = new Set(store.done[role] ?? []);
   return topicIds.every((id) => marks.has(id));
 }
+
+export function roleFromSearch(search, roleIds = ROLE_IDS) {
+  if (typeof search !== "string" || search === "") return null;
+  const query = search.startsWith("?") ? search.slice(1) : search;
+  const role = new URLSearchParams(query).get("peran");
+  return roleIds.includes(role) ? role : null;
+}
