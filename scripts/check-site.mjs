@@ -136,6 +136,9 @@ if (!body.includes(SCRIPT_NOTE)) fail("Home is missing the script note.");
 if (!body.includes('role="checkbox"') || !body.includes("Saya mengerti")) {
   fail("Home is missing the checklist mark.");
 }
+if (!body.includes('data-done-flag')) {
+  fail("Home is missing the closed-item done flag.");
+}
 if (body.includes('data-label-done="Belum"') || body.includes(">Sudah</button>")) {
   fail("Home still has the Sudah or Belum button.");
 }
