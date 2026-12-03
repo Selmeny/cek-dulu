@@ -72,6 +72,7 @@ const doneLine = "Kamu selesai untuk peran ini.";
         if (!list.querySelector("[data-done-line]")) return false;
         for (const topic of topics) {
           if (!topic.querySelector("[data-mark]")) return false;
+          if (!topic.querySelector("[data-done-flag]")) return false;
         }
       }
       return true;
@@ -108,7 +109,9 @@ const doneLine = "Kamu selesai untuk peran ini.";
           for (const topic of topics) {
             const done = marks.has(topic.dataset.topic);
             const button = topic.querySelector("[data-mark]");
+            const flag = topic.querySelector("[data-done-flag]");
             button.setAttribute("aria-checked", done ? "true" : "false");
+            flag.hidden = !done;
           }
           list.querySelector("[data-done-line]").classList.toggle("is-shown", isComplete(store, role, ids));
           list.classList.toggle("is-shown", store.role === role);

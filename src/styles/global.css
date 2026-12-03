@@ -865,6 +865,13 @@ details[data-topic] summary {
   font-weight: 750;
 }
 
+[data-done-flag] {
+  margin-left: 0.5rem;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .mark-row {
   display: flex;
   justify-content: flex-end;
