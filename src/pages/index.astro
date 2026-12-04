@@ -24,39 +24,53 @@ const home = href("/");
   </script>
   <div data-checklist-root>
     <noscript>
-      <p>Tanda centang butuh skrip. Kamu tetap bisa baca setiap daftar.</p>
+      <p class="limit">Tanda centang butuh skrip. Kamu tetap bisa baca setiap daftar.</p>
     </noscript>
     <section data-role-picker>
-      <h1>Kamu yang mana hari ini?</h1>
-      <p class="lead">{baseline}</p>
-      <ul class="role-grid">
-        {
-          roles.map((role) => (
-            <li>
-              <a class="role-card" data-choose-role={role.id} href={`${home}?peran=${role.id}`}>
-                <strong>{role.title}</strong>
-                <span>{role.line}</span>
-                <span data-role-progress hidden></span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
+      <div class="picker">
+        <div class="picker-copy">
+          <h1>Kamu yang mana hari ini?</h1>
+          <p class="limit">{baseline}</p>
+        </div>
+        <ul class="role-grid">
+          {
+            roles.map((role) => (
+              <li>
+                <a class="role-card" data-choose-role={role.id} href={`${home}?peran=${role.id}`}>
+                  <span class="role-copy">
+                    <strong>{role.title}</strong>
+                    <span class="role-line">{role.line}</span>
+                    <span data-role-progress hidden></span>
+                  </span>
+                  <span class="role-count">
+                    <span class="role-count-num">{forRole(situations, role.id).length}</span>
+                    <span class="role-count-label">baris</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </section>
     {
       roles.map((role) => (
-        <section data-role-list={role.id} aria-labelledby={`role-${role.id}`}>
-          <h1 class="role-title" id={`role-${role.id}`}>{role.title}</h1>
-          <p class="lead">{baseline}</p>
-          <p class="mark-hint">{markHint}</p>
-          <p class="progress-line" data-progress aria-live="polite" aria-atomic="true"></p>
-          <a data-role-switch href={home}>Ganti peran</a>
-          {forRole(situations, role.id).map((item) => (
-            <ChecklistItem item={item} />
-          ))}
+        <section class="role-panel" data-role-list={role.id} aria-labelledby={`role-${role.id}`}>
+          <div class="list-head">
+            <a data-role-switch href={home}>Ganti peran</a>
+            <h1 class="role-title" id={`role-${role.id}`}>{role.title}</h1>
+            <p class="limit">{baseline}</p>
+            <p class="progress-line" data-progress aria-live="polite" aria-atomic="true"></p>
+            <p class="mark-hint">{markHint}</p>
+          </div>
+          <div class="topic-list">
+            {forRole(situations, role.id).map((item, index) => (
+              <ChecklistItem item={item} index={index} />
+            ))}
+          </div>
           <div class="done-line" data-done-line>
-            <p>{doneLine}</p>
-            <p>{baseline}</p>
+            <p class="done-title">{doneLine}</p>
+            <p class="limit">{baseline}</p>
           </div>
           <p class="sr-only" data-done-live aria-live="polite"></p>
           <a data-role-switch href={home}>Ganti peran</a>
@@ -162,7 +176,10 @@ const home = href("/");
           if (notify && wasComplete !== complete) {
             list.querySelector("[data-done-live]").textContent = complete ? DONE_TEXT : "";
           }
-          list.querySelector("[data-progress]").textContent = `${count} dari ${ids.length} sudah.`;
+          const progress = list.querySelector("[data-progress]");
+          progress.textContent = `${count} dari ${ids.length} sudah.`;
+          progress.style.setProperty("--done", String(count));
+          progress.style.setProperty("--total", String(ids.length || 1));
           list.classList.toggle("is-shown", store.role === role);
         }
         for (const card of choosers) {
@@ -175,6 +192,9 @@ const home = href("/");
           const count = ids.filter((id) => marks.has(id)).length;
           slot.hidden = count === 0;
           slot.textContent = count === 0 ? "" : `${count} dari ${ids.length} sudah.`;
+          slot.style.setProperty("--done", String(count));
+          slot.style.setProperty("--total", String(ids.length || 1));
+          card.classList.toggle("is-complete", ids.length > 0 && count === ids.length);
         }
         picker.classList.toggle("is-shown", store.role === null);
       }

@@ -31,17 +31,19 @@ import { sourceList } from "../data/sources";
     </p>
   </div>
 
-  <h2>Dokumen</h2>
-  <ul class="source-grid">
-    {
-      sourceList.map((source) => (
-        <li>
-          <a href={source.url}>{source.title}</a>
-          <div>{source.use}</div>
-          <div class="muted">Dicek {source.checked}.</div>
-        </li>
-      ))
-    }
-  </ul>
-  <p class="muted">Teks ISO/IEC 27002:2022 tidak disalin. Halaman ini cuma memakai judul kontrol.</p>
+  <section class="catalog" aria-labelledby="dokumen">
+    <h2 id="dokumen">Dokumen</h2>
+    <ul class="source-grid">
+      {
+        sourceList.map((source) => (
+          <li>
+            <a href={source.url}>{source.title}</a>
+            <p class="source-use">{source.use}</p>
+            <p class="source-checked">Dicek {source.checked}.</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="muted catalog-note">Teks ISO/IEC 27002:2022 tidak disalin. Halaman ini cuma memakai judul kontrol.</p>
+  </section>
 </Base>
