@@ -10,6 +10,12 @@ interface Props {
 const { title, description } = Astro.props;
 const pageTitle = title === "Cek Dulu" ? title : `${title} — Cek Dulu`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+function onPage(path: string) {
+  const target = href(path);
+  const now = Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`;
+  return now === target;
+}
 ---
 
 <html lang="id">
@@ -18,7 +24,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/svg+xml" href={href("/favicon.svg")} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f3f2ee" />
+    <meta name="theme-color" content="#f4f1ea" />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical.href} />
     <title>{pageTitle}</title>
@@ -28,7 +34,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <a class="skip" href="#isi">Langsung ke isi</a>
     <header class="site-head">
       <div class="shell bar">
-        <a class="brand" href={href("/")}>Cek Dulu</a>
+        <a class="brand" href={href("/")}>
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="currentColor"></rect>
+            <path
+              d="M8.5 16.6 13.2 21.6 23.5 10.4"
+              fill="none"
+              stroke="#f4f1ea"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+          </svg>
+          Cek Dulu
+        </a>
       </div>
     </header>
     <main id="isi" class="shell main">
@@ -39,8 +57,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         Info umum. Bukan situs pemerintah. Bukan nasihat hukum. Situs ini tidak minta kode, PIN, atau data diri.
       </p>
       <p class="foot-links">
-        <a href={href("/sumber")}>Sumber</a>
-        <a href={href("/tentang")}>Tentang situs ini</a>
+        <a href={href("/sumber")} aria-current={onPage("/sumber") ? "page" : undefined}>Sumber</a>
+        <a href={href("/tentang")} aria-current={onPage("/tentang") ? "page" : undefined}>Tentang situs ini</a>
       </p>
     </footer>
   </body>

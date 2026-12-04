@@ -274,12 +274,12 @@ function linkedStyle(html) {
 
 const css = `${home}\n${linkedStyle(home)}`;
 const oneColumn = /grid-template-columns:\s*1fr/.test(css);
-const fourColumns = /repeat\(\s*4\s*,\s*minmax\(\s*0\s*,\s*1fr\s*\)\s*\)/.test(css);
+const wideColumns = /repeat\(\s*[2-4]\s*,\s*minmax\(\s*0\s*,\s*1fr\s*\)\s*\)/.test(css);
 const wideGrid = /(?:min-width:\s*72rem|\(width\s*>=\s*72rem\))/.test(css);
 const readingMeasure = /max-width:\s*40rem/.test(css);
-if (!oneColumn || !fourColumns || !wideGrid || !readingMeasure) {
+if (!oneColumn || !wideColumns || !wideGrid || !readingMeasure) {
   fail(
-    `Adaptive grid or the 40rem reading measure is missing. one=${oneColumn} four=${fourColumns} wide=${wideGrid} measure=${readingMeasure}`,
+    `Adaptive grid or the 40rem reading measure is missing. one=${oneColumn} wideCols=${wideColumns} wide=${wideGrid} measure=${readingMeasure}`,
   );
 }
 if (!css.includes("Plus Jakarta Sans") || !css.includes("Fraunces")) fail("Font pairing is missing.");

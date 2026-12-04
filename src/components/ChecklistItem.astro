@@ -18,52 +18,60 @@ interface Props {
       report: Report[];
     };
   };
+  index: number;
 }
 
-const { item } = Astro.props;
+const { item, index } = Astro.props;
 const { title, lead, action, why, law, already, report } = item.data;
 ---
 
-<details data-topic={item.id}>
+<details class="topic" data-topic={item.id}>
   <summary>
-    <span data-title>{title}</span>
+    <span class="topic-no" aria-hidden="true">{index + 1}</span>
+    <span class="topic-name" data-title>{title}</span>
     <span data-done-flag hidden>Sudah</span>
   </summary>
-  <p>{lead}</p>
-  <h3>Lakukan ini sekarang</h3>
-  <ul>
-    {action.map((step) => <li>{step}</li>)}
-  </ul>
-  <h3>Kalau sudah terlanjur</h3>
-  <ul>
-    {already.map((step) => <li>{step}</li>)}
-  </ul>
-  <ul class="report-list">
-    {
-      report.map((entry) => (
-        <li>
-          {entry.href ? <a href={entry.href}>{entry.label}</a> : <strong>{entry.label}</strong>}
-          <span class="report-note"><span class="sr-only">. </span>{entry.note}</span>
-        </li>
-      ))
-    }
-  </ul>
-  <div class="basis">
-    <h3>Dasar langkah ini</h3>
-    <p>{why}</p>
-    <p>{law}</p>
-  </div>
-  <div class="mark-row">
-    <button
-      type="button"
-      class="mark"
-      data-mark
-      role="checkbox"
-      aria-checked="false"
-      aria-label={`Saya mengerti, langkah ini sudah saya lakukan: ${title}`}
-    >
-      <span class="mark-box" aria-hidden="true"></span>
-      <span>Saya mengerti</span>
-    </button>
+  <div class="topic-body">
+    <p class="topic-lead">{lead}</p>
+    <div class="do-now">
+      <h3>Lakukan ini sekarang</h3>
+      <ul class="action-list">
+        {action.map((step) => <li>{step}</li>)}
+      </ul>
+    </div>
+    <div class="if-late">
+      <h3>Kalau sudah terlanjur</h3>
+      <ul class="already-list">
+        {already.map((step) => <li>{step}</li>)}
+      </ul>
+      <ul class="report-list">
+        {
+          report.map((entry) => (
+            <li>
+              {entry.href ? <a href={entry.href}>{entry.label}</a> : <strong>{entry.label}</strong>}
+              <span class="report-note"><span class="sr-only">. </span>{entry.note}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="basis">
+      <h3>Dasar langkah ini</h3>
+      <p>{why}</p>
+      <p>{law}</p>
+    </div>
+    <div class="mark-row">
+      <button
+        type="button"
+        class="mark"
+        data-mark
+        role="checkbox"
+        aria-checked="false"
+        aria-label={`Saya mengerti, langkah ini sudah saya lakukan: ${title}`}
+      >
+        <span class="mark-box" aria-hidden="true"></span>
+        <span>Saya mengerti</span>
+      </button>
+    </div>
   </div>
 </details>
