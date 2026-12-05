@@ -742,10 +742,6 @@ a[data-role-switch]:hover {
   text-underline-offset: 0.2rem;
 }
 
-.role-panel > a[data-role-switch] {
-  margin-top: 1.15rem;
-}
-
 .done-line {
   display: none;
 }
