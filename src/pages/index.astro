@@ -9,7 +9,7 @@ const situations = await loadSituations();
 const baseline = "Ini daftar minimum yang perlu kamu lakukan untuk jaga diri. Ini bukan jaminan aman dari semua serangan.";
 const doneLine = "Kamu selesai untuk peran ini.";
 const markHint =
-  "Buka satu baris. Centang Saya mengerti kalau langkah itu sudah kamu lakukan. Tanda ini hanya untuk peran yang sedang terbuka.";
+  "Buka satu langkah. Centang Saya mengerti kalau langkah itu sudah kamu lakukan. Tanda ini hanya untuk peran yang sedang terbuka.";
 const roleIds = roles.map((role) => role.id);
 const home = href("/");
 ---
@@ -44,7 +44,7 @@ const home = href("/");
                   </span>
                   <span class="role-count">
                     <span class="role-count-num">{forRole(situations, role.id).length}</span>
-                    <span class="role-count-label">baris</span>
+                    <span class="role-count-label">langkah</span>
                   </span>
                 </a>
               </li>
