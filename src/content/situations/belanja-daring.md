@@ -1,8 +1,11 @@
 ---
 title: "Belanja online yang aneh"
+searchTitle: "Belanja online minta transfer di luar aplikasi"
+share: "Bayar belanja di dalam aplikasi. Transfer di luar aplikasi menghilangkan perlindungan pesanan."
 lead: "Harganya jauh di bawah toko lain. Penjual pindahkan kamu ke chat, lalu minta transfer di luar aplikasi."
 order: 5
 group: sedang
+checklist: true
 roles:
   - uang
   - penjual

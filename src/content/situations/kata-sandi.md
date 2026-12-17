@@ -1,8 +1,11 @@
 ---
 title: "Kata sandi akun penting"
+searchTitle: "Kata sandi akun bank, email, dan media sosial"
+share: "Pakai kata sandi yang panjang dan berbeda untuk akun penting. Jangan bagikan ke chat."
 lead: "Akun bank, email, sekolah, atau media sosial masih pakai kata yang pendek, sama di banyak tempat, atau diganti cuma karena jadwal."
 order: 7
 group: sekali
+checklist: true
 roles:
   - ponsel
   - uang

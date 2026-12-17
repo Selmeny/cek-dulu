@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro";
+import ToolCheck from "../components/ToolCheck.astro";
+import { sentences } from "../lib/sentences.mjs";
+import { loadSituations } from "../lib/situations";
+
+const situations = await loadSituations();
+const topic = situations.find((item) => item.id === "tautan-hadiah");
+const lines = {
+  hashListed: sentences.hashListed,
+  hashUnlisted: sentences.hashUnlisted,
+  hashError: sentences.hashError,
+  linkError: sentences.linkError,
+};
+---
+
+<Base title="Cek berkas" description={sentences.hashUnlisted}>
+  <ToolCheck
+    mode="berkas"
+    heading="Cek berkas sebelum dipasang"
+    lead="Pilih berkas di ponsel ini. Hasilnya mengarah ke langkah yang sudah ditulis."
+    privacy="Berkas tetap di ponsel ini. Yang dikirim cuma hash. Situs ini tidak menyimpan berkas."
+    fieldLabel="Berkas"
+    topic={topic}
+    lines={lines}
+  />
+</Base>

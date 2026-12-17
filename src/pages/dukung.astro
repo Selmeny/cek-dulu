@@ -1,0 +1,63 @@
+---
+import Base from "../layouts/Base.astro";
+import { offerReady, qrisPath, supportNotes, supportOffer } from "../data/support.mjs";
+import { href } from "../lib/href";
+import { sentences } from "../lib/sentences.mjs";
+
+const ready = offerReady(supportOffer);
+const qris = qrisPath(supportOffer);
+const countEndpoint = href("/api/hitung");
+---
+
+<Base title="Dukung" description={sentences.giftAmount}>
+  <article class="prose">
+    <h1>Dukung situs ini</h1>
+    <p class="lead">Situs ini gratis untuk dibaca, untuk dicentang, dan untuk dicek.</p>
+    <p>{sentences.giftAmount}</p>
+    <p>Hadiah tidak membuka halaman khusus dan tidak mengirim daftar pembaca.</p>
+    {
+      ready ? (
+        <>
+          <p>Isi jumlah sendiri di aplikasi bank atau dompet.</p>
+          {qris ? <img src={href(qris)} alt="QRIS untuk hadiah. Isi jumlah sendiri." /> : null}
+          {supportOffer.accountNumber ? (
+            <p>
+              {supportOffer.bank}. {supportOffer.accountNumber}. a.n. {supportOffer.accountName}.
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <p>{sentences.giftWait}</p>
+      )
+    }
+    <h2>Biaya dan hadiah</h2>
+    {
+      supportNotes.map((note) => (
+        <section>
+          <h3>{note.month}</h3>
+          <p>{note.cost}</p>
+          <p>{note.covered}</p>
+        </section>
+      ))
+    }
+    <h2>Sesi</h2>
+    <p>
+      Dua sesi sudah siap: satu untuk sekolah, satu untuk kelompok penjual. <a href={href("/sesi")}>Baca panduan sesi</a>.
+    </p>
+    <p data-next>{sentences.nextWait}</p>
+  </article>
+  <script define:vars={{ countEndpoint }}>
+    var slot = document.querySelector("[data-next]");
+    if (slot) {
+      fetch(countEndpoint)
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (data) {
+          if (!data || !data.next || !data.next.title) return;
+          slot.textContent = "Halaman yang paling sering dibuka: " + data.next.title + ". Itu urutan kerja berikutnya.";
+        })
+        .catch(function () {});
+    }
+  </script>
+</Base>

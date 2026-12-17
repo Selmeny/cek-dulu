@@ -16,6 +16,9 @@ yarn-error.log*
 pnpm-debug.log*
 
 
+# runtime page counts
+data/runtime-counts.json
+
 # environment variables
 .env
 .env.production

@@ -1,8 +1,11 @@
 ---
 title: "Ada yang minta kode WhatsApp"
+searchTitle: "Kode WhatsApp diminta lewat chat atau telepon"
+share: "Jangan kasih kode WhatsApp ke siapa pun. Baca langkahnya sebelum kamu membalas."
 lead: "Ada orang yang minta kode 6 angka yang baru masuk ke ponsel kamu."
 order: 1
 group: sedang
+checklist: true
 roles:
   - ponsel
   - pelajar

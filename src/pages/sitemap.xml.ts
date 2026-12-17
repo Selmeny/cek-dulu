@@ -1,8 +1,20 @@
 import type { APIRoute } from "astro";
 import { href } from "../lib/href";
+import { loadSituations } from "../lib/situations";
 
 export const GET: APIRoute = async () => {
-  const paths = ["/", "/tentang", "/sumber"];
+  const situations = await loadSituations();
+  const paths = [
+    "/",
+    "/tentang",
+    "/sumber",
+    "/dukung",
+    "/sesi",
+    "/cek-tautan",
+    "/cek-berkas",
+    "/cek-rekening",
+    ...situations.map((item) => `/situasi/${item.id}`),
+  ];
   const origin = import.meta.env.SITE ?? "https://selmeny.github.io";
   const urls = paths
     .map((path) => {

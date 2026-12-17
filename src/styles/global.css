@@ -226,6 +226,8 @@ p {
 
 .prose {
   max-width: 40rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .prose .limit {
@@ -654,6 +656,120 @@ h1.role-title {
 
 .basis p {
   margin: 0.4rem 0 0;
+}
+
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0;
+}
+
+.share-row a,
+.share-row a:visited {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--green);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.share-row a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+[data-share-text] {
+  margin: 0;
+  color: var(--muted);
+}
+
+.event-block {
+  max-width: 40rem;
+  margin-top: 1.5rem;
+}
+
+.event-block h2 {
+  margin-top: 0;
+}
+
+.event-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-list a,
+.event-list a:visited {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.event-list a:hover {
+  border-color: color-mix(in srgb, var(--green) 42%, var(--line));
+}
+
+.tool-row {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.2rem;
+  max-width: 40rem;
+}
+
+.tool-row p {
+  margin: 0;
+}
+
+.tool .do-now {
+  margin-top: 1rem;
+}
+
+.tool .do-now h2 {
+  margin: 0 0 0.7rem;
+  color: var(--green);
+  font-size: 1rem;
+}
+
+.tool-form {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 40rem;
+  min-width: 0;
+  margin-top: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 750;
+}
+
+.field input {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
 }
 
 .mark-row {

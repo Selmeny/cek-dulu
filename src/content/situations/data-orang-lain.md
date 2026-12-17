@@ -1,8 +1,11 @@
 ---
 title: "Kamu simpan data orang lain"
+searchTitle: "Menyimpan data pembeli atau data orang lain"
+share: "Jangan minta foto KTP atau PIN di chat. Data orang lain wajib dijaga."
 lead: "Kamu simpan nama, alamat, nomor, foto KTP, atau data murid untuk pesanan, arisan, atau kegiatan."
 order: 6
 group: sekali
+checklist: true
 roles:
   - penjual
   - pelajar

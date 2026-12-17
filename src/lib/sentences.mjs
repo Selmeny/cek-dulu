@@ -1,0 +1,17 @@
+export const sentences = {
+  linkListed: "Daftar publik menandai tautan ini. Jangan buka.",
+  linkUnlisted: "Daftar publik tidak menandai tautan ini. Tetap buka aplikasi resmi sendiri.",
+  linkError: "Daftar publik tidak terbaca sekarang. Tetap buka aplikasi resmi sendiri.",
+  linkInstaller: "Tautan ini mengarah ke berkas pemasang. Jangan pasang.",
+  linkDisguise: "Tautan ini menyembunyikan alamat yang berbeda. Jangan buka.",
+  linkPattern: "Tautan ini memakai pola tipuan yang sudah dikenal. Jangan buka. Buka aplikasi resmi sendiri.",
+  hashListed: "Hash berkas ini ada di daftar publik. Jangan pasang.",
+  hashUnlisted: "Hash ini tidak ada di daftar publik. Itu bukan bukti berkas ini aman.",
+  hashError: "Daftar hash tidak terbaca sekarang. Jangan pasang berkas dari chat.",
+  accountGuide: "Berhenti. Cek nama penerima di aplikasi bank atau dompet resmi sebelum kamu tekan bayar.",
+  accountWait: "Pencarian laporan nomor menunggu sumber yang boleh dikutip dan tinjauan hukum.",
+  notGuarantee: "Ini bukan jaminan aman dari semua serangan.",
+  giftWait: "Jalur hadiah muncul di halaman ini setelah QRIS atau nomor rekening dipasang.",
+  giftAmount: "Kamu yang menentukan jumlahnya. Tidak ada harga tetap.",
+  nextWait: "Situasi berikutnya dipilih dari jumlah kunjungan halaman. Belum ada jumlah yang memilih satu situasi.",
+};

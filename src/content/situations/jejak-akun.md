@@ -1,8 +1,11 @@
 ---
 title: "Akun sekolah dan yang orang lain lihat"
+searchTitle: "Akun sekolah dan unggahan yang dilihat orang lain"
+share: "Tutup akun media sosial dari orang asing. Pemulihan akun harus nomor yang kamu pegang."
 lead: "Tugas, foto kartu, lokasi, atau akun media sosial bisa dilihat orang yang tidak kamu kenal."
 order: 8
 group: sekali
+checklist: true
 roles:
   - pelajar
   - ortu

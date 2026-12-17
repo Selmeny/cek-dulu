@@ -1,5 +1,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { accountSource } from "../src/data/account-source.mjs";
+import { offerReady, supportNotes, supportOffer } from "../src/data/support.mjs";
 import {
   STORAGE_KEY,
   parseStore,
@@ -10,6 +12,11 @@ import {
   isComplete,
   roleFromSearch,
 } from "../src/lib/checklist.mjs";
+import { checkHash, checkLink, classifyHash, classifyLink, lookupAccount } from "../src/lib/checks.mjs";
+import { routeOf } from "../src/lib/http.mjs";
+import { nextSituation, recordCount, emptyCounts } from "../src/lib/counts.mjs";
+import { sentences } from "../src/lib/sentences.mjs";
+import { loadTopics } from "../src/lib/topics.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
 const repo = new URL("../", import.meta.url);
@@ -81,54 +88,18 @@ const BASELINE = "Ini daftar minimum yang perlu kamu lakukan untuk jaga diri. In
 const DONE = "Kamu selesai untuk peran ini.";
 const SCRIPT_NOTE = "Tanda centang butuh skrip. Kamu tetap bisa baca setiap daftar.";
 
-function quoted(block, key, file) {
-  const match = block.match(new RegExp(`^${key}: "(.*)"$`, "m"));
-  if (!match) fail(`Missing ${key} in ${file}`);
-  return match ? match[1] : "";
-}
-
-function yamlList(block, key, file) {
-  const match = block.match(new RegExp(`^${key}:\\n((?:  - .*(?:\\n|$))*)`, "m"));
-  if (!match) fail(`Missing ${key} in ${file}`);
-  const lines = [];
-  for (const line of (match ? match[1] : "").split("\n")) {
-    const item = line.match(/^  - "(.*)"$/);
-    if (item) lines.push(item[1]);
-  }
-  return lines;
-}
-
-function loadTopics() {
-  const dir = new URL("src/content/situations/", repo);
-  const topics = [];
-  for (const name of readdirSync(dir)) {
-    if (!name.endsWith(".md")) continue;
-    const text = readFileSync(new URL(name, dir), "utf8");
-    const fm = text.match(/^---\n([\s\S]*?)\n---/)[1];
-    const roleBlock = fm.match(/^roles:\n((?:  - .*\n)*)/m);
-    const roles = [];
-    for (const line of roleBlock[1].split("\n")) {
-      const item = line.match(/^  - (\w+)$/);
-      if (item) roles.push(item[1]);
-    }
-    topics.push({
-      id: name.replace(/\.md$/, ""),
-      order: Number(fm.match(/^order: (\d+)$/m)[1]),
-      roles,
-      title: quoted(fm, "title", name),
-      lead: quoted(fm, "lead", name),
-      why: quoted(fm, "why", name),
-      law: quoted(fm, "law", name),
-      check: quoted(fm, "check", name),
-      action: yamlList(fm, "action", name),
-      already: yamlList(fm, "already", name),
-      labels: [...fm.matchAll(/^  - label: "(.*)"$/gm)].map((match) => match[1]),
-    });
-  }
-  return topics.sort((a, b) => a.order - b.order);
-}
-
 const topics = loadTopics();
+const baselineIds = [
+  "kode-whatsapp",
+  "nomor-keluarga",
+  "tautan-hadiah",
+  "transfer-mendesak",
+  "belanja-daring",
+  "data-orang-lain",
+  "kata-sandi",
+  "jejak-akun",
+];
+const eventIds = ["ponsel-hilang", "akun-dompet", "lowongan-palsu", "tagihan-palsu", "pinjol-tagih"];
 const roleIds = ["ponsel", "uang", "penjual", "pelajar", "ortu"];
 const roleSrc = readFileSync(new URL("src/data/roles.ts", repo), "utf8");
 const roleTitles = [...roleSrc.matchAll(/title: "([^"]+)"/g)].map((match) => match[1]);
@@ -167,10 +138,13 @@ for (const title of roleTitles) {
 for (const topic of topics) {
   if (body.includes(topic.check)) fail(`Home shows a short-check question: ${topic.title}`);
 }
-for (const path of ["/cek-dulu/sedang-terjadi/", "/cek-dulu/lakukan-sekali/", "/cek-dulu/cek/", "/cek-dulu/peran/", "/cek-dulu/situasi/"]) {
+for (const path of ["/cek-dulu/sedang-terjadi/", "/cek-dulu/lakukan-sekali/", "/cek-dulu/cek/", "/cek-dulu/peran/"]) {
   if (body.includes(path)) fail(`Home still links to ${path}`);
 }
-if (body.includes('id="wa-share"')) fail("Home still has a WhatsApp share link.");
+if (body.includes('id="wa-share"')) fail("Home still has the old share id.");
+if (!body.includes("data-share")) fail("Home is missing the WhatsApp share control.");
+if (!body.includes("Kirim lewat WhatsApp")) fail("Home is missing the share label.");
+if (!body.includes("Kalau ini terjadi")) fail("Home is missing the event heading.");
 
 function roleHtml(id) {
   const start = body.indexOf(`data-role-list="${id}"`);
@@ -184,7 +158,7 @@ function roleHtml(id) {
 
 for (const id of roleIds) {
   const section = roleHtml(id);
-  const mine = topics.filter((topic) => topic.roles.includes(id));
+  const mine = topics.filter((topic) => topic.checklist && topic.roles.includes(id));
   let cursor = 0;
   for (let index = 0; index < mine.length; index += 1) {
     const topic = mine[index];
@@ -219,9 +193,10 @@ for (const id of roleIds) {
   if (section.split(BASELINE).length - 1 < 2) fail(`${id} is missing the baseline sentence`);
 }
 
-for (const dir of ["sedang-terjadi", "lakukan-sekali", "cek", "peran", "situasi"]) {
+for (const dir of ["sedang-terjadi", "lakukan-sekali", "cek", "peran"]) {
   if (existsSync(new URL(dir, dist))) fail(`${dir} is still built`);
 }
+if (!existsSync(new URL("situasi/kode-whatsapp/index.html", dist))) fail("Situation pages are missing.");
 
 const missing = read("404.html");
 if (!missing.includes("Halaman ini tidak ketemu")) fail("Missing page text is gone.");
@@ -245,10 +220,138 @@ const expectedLocs = [
   "https://selmeny.github.io/cek-dulu/",
   "https://selmeny.github.io/cek-dulu/tentang/",
   "https://selmeny.github.io/cek-dulu/sumber/",
+  "https://selmeny.github.io/cek-dulu/dukung/",
+  "https://selmeny.github.io/cek-dulu/sesi/",
+  "https://selmeny.github.io/cek-dulu/cek-tautan/",
+  "https://selmeny.github.io/cek-dulu/cek-berkas/",
+  "https://selmeny.github.io/cek-dulu/cek-rekening/",
+  ...topics.map((topic) => `https://selmeny.github.io/cek-dulu/situasi/${topic.id}/`),
 ];
-if (locs.length !== 3 || expectedLocs.some((url) => !locs.includes(url))) {
+if (locs.length !== expectedLocs.length || expectedLocs.some((url) => !locs.includes(url))) {
   fail(`Sitemap URLs are ${locs.join(", ")}`);
 }
+
+const voice = "Kalau suara atau videonya mirip keluarga, tetap telepon nomor lama.";
+for (const id of ["ponsel", "ortu"]) {
+  if (!roleHtml(id).includes(voice)) fail(`${id} is missing the familiar-voice step`);
+}
+for (const id of baselineIds) {
+  const topic = topics.find((item) => item.id === id);
+  if (!topic?.checklist) fail(`${id} left the checklist`);
+  if (!roleHtml(topic.roles[0]).includes(`data-topic="${id}"`)) fail(`${id} is missing from its checklist`);
+}
+for (const id of eventIds) {
+  const topic = topics.find((item) => item.id === id);
+  if (!topic) fail(`Missing event ${id}`);
+  else if (topic.checklist || topic.group !== "sedang") fail(`${id} joined the checklist`);
+  if (body.includes(`data-topic="${id}"`)) fail(`${id} is inside the checklist`);
+  const role = topic?.roles[0];
+  if (role && !roleHtml(role).includes(`data-event="${id}"`)) fail(`${id} is missing its event link`);
+}
+for (const topic of topics) {
+  if (topic.checklist && topic.group === "sedang" && !baselineIds.includes(topic.id)) {
+    fail(`${topic.id} is an event on the checklist`);
+  }
+  const page = read(`situasi/${topic.id}/index.html`);
+  const titled = `${topic.searchTitle} — Cek Dulu`;
+  if (!page.includes(titled)) fail(`${topic.id} is missing its search title`);
+  if (!page.includes(topic.share)) fail(`${topic.id} is missing its forward sentence`);
+  if (!page.includes("data-share")) fail(`${topic.id} is missing the share control`);
+  if (!page.includes("Kirim lewat WhatsApp")) fail(`${topic.id} is missing the share label`);
+  for (const step of topic.action) {
+    if (!page.includes(step)) fail(`${topic.id} page is missing an action step`);
+  }
+}
+
+const dukung = read("dukung/index.html");
+if (!dukung.includes(sentences.giftWait)) fail("Dukung is missing the gift path sentence.");
+if (!dukung.includes(sentences.giftAmount)) fail("Dukung is missing the open amount sentence.");
+if (!dukung.includes(supportNotes[0].cost) || !dukung.includes(supportNotes[0].covered)) {
+  fail("Dukung is missing the host cost note.");
+}
+if (!dukung.includes(sentences.nextWait)) fail("Dukung is missing the next-situation sentence.");
+if (offerReady(supportOffer)) fail("Dukung publishes a gift path that was not supplied.");
+if (/\d{8,}/.test(supportOffer.accountNumber)) fail("Dukung has an account number before one is supplied.");
+
+const sesi = read("sesi/index.html");
+if (!sesi.includes("Sesi sekolah") || !sesi.includes("Sesi kelompok penjual")) fail("Session guide is missing a group.");
+if (!sesi.includes(BASELINE)) fail("Session guide is missing the baseline sentence.");
+
+for (const [file, line] of [
+  ["cek-tautan/index.html", sentences.linkListed],
+  ["cek-tautan/index.html", sentences.linkUnlisted],
+  ["cek-tautan/index.html", sentences.linkError],
+  ["cek-tautan/index.html", sentences.linkInstaller],
+  ["cek-berkas/index.html", sentences.hashListed],
+  ["cek-berkas/index.html", sentences.hashUnlisted],
+  ["cek-berkas/index.html", sentences.hashError],
+  ["cek-rekening/index.html", sentences.accountGuide],
+  ["cek-rekening/index.html", sentences.accountWait],
+]) {
+  if (!read(file).includes(line)) fail(`${file} is missing ${line}`);
+}
+const linkPage = read("cek-tautan/index.html");
+const filePage = read("cek-berkas/index.html");
+const accountPage = read("cek-rekening/index.html");
+if (!linkPage.includes("Lakukan ini sekarang") || !filePage.includes("Lakukan ini sekarang")) {
+  fail("A tool page is missing the action heading.");
+}
+if (linkPage.includes("Jalur hadiah") || filePage.includes("Jalur hadiah") || accountPage.includes("Jalur hadiah")) {
+  fail("A tool result page asks for a gift.");
+}
+if (!accountPage.includes("tidak menyimpan nomor rekening")) fail("Account page does not say it keeps no number.");
+
+const listed = await checkLink("https://evil.example/phish", { ask: async () => ({ checked: true, hit: true }) });
+const unknown = await checkLink("https://example.com/berita", { ask: async () => ({ checked: true, hit: false }) });
+const down = await checkLink("https://example.com/berita", {
+  ask: async () => {
+    throw new Error("down");
+  },
+});
+const installer = await checkLink("https://evil.example/app.apk", { ask: async () => ({ checked: true, hit: false }) });
+const disguise = await checkLink("https://bank.example@evil.example/masuk", {
+  ask: async () => ({ checked: true, hit: false }),
+});
+if (listed.class !== "listed" || listed.sentence !== sentences.linkListed) fail("Listed link sentence is wrong.");
+if (unknown.class !== "unlisted" || unknown.sentence !== sentences.linkUnlisted) fail("Unknown link sentence is wrong.");
+if (down.class !== "error" || down.sentence !== sentences.linkError) fail("Unread list sentence is wrong.");
+if (installer.class !== "listed" || installer.sentence !== sentences.linkInstaller) fail("Installer sentence is wrong.");
+if (disguise.class !== "listed" || disguise.reason !== "userinfo") fail("Disguised link was sent onward.");
+const hash = "a".repeat(64);
+const other = "b".repeat(64);
+const listedHash = await checkHash(hash, { ask: async () => ({ checked: true, hit: true }) });
+const unknownHash = await checkHash(other, { ask: async () => ({ checked: true, hit: false }) });
+const downHash = await checkHash(other, {
+  ask: async () => {
+    throw new Error("down");
+  },
+});
+if (listedHash.class !== "listed" || listedHash.sentence !== sentences.hashListed) fail("Listed hash sentence is wrong.");
+if (unknownHash.class !== "unlisted" || unknownHash.sentence !== sentences.hashUnlisted) fail("Unknown hash sentence is wrong.");
+if (downHash.class !== "error") fail("Unread hash list sentence is wrong.");
+if (classifyLink("https://evil.example/app.apk").reason !== "installer") fail("Pattern match missed an installer.");
+if (classifyHash(hash, new Set([hash])).class !== "listed") fail("Hash set miss.");
+const guide = lookupAccount("1234567890", accountSource);
+const forced = lookupAccount("1234567890", {
+  enabled: false,
+  sourceId: "contoh",
+  entries: [{ id: "1234567890", count: 9, date: "2026-01-01" }],
+});
+if (guide.lookup !== false || guide.count !== undefined) fail("Account lookup ran without a source.");
+if (forced.lookup !== false || forced.count !== undefined) fail("A disabled source still returned a count.");
+if (accountSource.enabled !== false) fail("Account reports are enabled before the legal review.");
+const counts = recordCount(emptyCounts(), "/cek-dulu/situasi/lowongan-palsu/", "");
+recordCount(counts, "/cek-dulu/situasi/pinjol-tagih/", "");
+recordCount(counts, "/cek-dulu/situasi/pinjol-tagih/", "");
+const picked = nextSituation(
+  counts,
+  eventIds.map((id) => ({ id, title: topics.find((topic) => topic.id === id).title })),
+);
+if (!picked || picked.id !== "pinjol-tagih") fail("Next situation did not follow the page counts.");
+if (nextSituation(emptyCounts(), []) !== null) fail("Empty counts picked a situation.");
+if (routeOf("/cek-dulu/api/tautan/") !== "tautan") fail("Trailing API path missed.");
+if (routeOf("/cek-dulu/api/berkas") !== "berkas") fail("API path missed.");
+if (routeOf("/cek-dulu/tentang/") !== "") fail("A page was treated as an API route.");
 
 const files = walk("./");
 const bundled = [home, ...files.map((file) => read(file))].join("\n");
@@ -288,4 +391,4 @@ if (bundled.includes("IBM Plex")) fail("IBM Plex is not part of this pairing.");
 if (!css.includes("html[data-checklist]")) fail("Checklist visibility CSS is missing.");
 
 if (process.exitCode) process.exit(process.exitCode);
-console.log("Checked 5 role checklists, the source page, and the store.");
+console.log("Checked 5 role checklists, situation pages, the tools, and the store.");
