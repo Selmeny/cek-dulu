@@ -1,8 +1,11 @@
 ---
 title: "Transfer, QRIS, atau investasi yang mendesak"
+searchTitle: "Transfer mendesak, QRIS, atau investasi cepat"
+share: "Berhenti dulu sebelum transfer yang terasa terburu. Cek nama penerima di aplikasi resmi."
 lead: "Ada yang minta transfer sekarang, ada tawaran untung besar, atau ada kode QR yang harus segera kamu scan."
 order: 4
 group: sedang
+checklist: true
 roles:
   - uang
 action:

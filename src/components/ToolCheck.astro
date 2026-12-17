@@ -1,0 +1,168 @@
+---
+import { href } from "../lib/href";
+import { sentences } from "../lib/sentences.mjs";
+
+interface Report {
+  label: string;
+  href?: string;
+  note: string;
+}
+
+interface Props {
+  mode: "tautan" | "berkas";
+  heading: string;
+  lead: string;
+  privacy: string;
+  fieldLabel: string;
+  topic: {
+    id: string;
+    data: {
+      title: string;
+      action: string[];
+      report: Report[];
+    };
+  };
+  lines: Record<string, string>;
+}
+
+const { mode, heading, lead, privacy, fieldLabel, topic, lines } = Astro.props;
+const endpoint = href(mode === "tautan" ? "/api/tautan" : "/api/berkas");
+const countEndpoint = href("/api/hitung");
+const page = href(`/situasi/${topic.id}`);
+---
+
+<article class="prose tool" data-tool={mode} data-endpoint={endpoint} data-count={countEndpoint} data-page={page}>
+  <h1>{heading}</h1>
+  <p class="lead">{lead}</p>
+  <p class="limit" data-sentence>{sentences.notGuarantee}</p>
+  <div class="do-now">
+    <h2>Lakukan ini sekarang</h2>
+    <ul class="action-list" data-actions>
+      {topic.data.action.map((step) => <li>{step}</li>)}
+    </ul>
+  </div>
+  <ul class="report-list" data-reports>
+    {
+      topic.data.report.map((entry) => (
+        <li>
+          {entry.href ? <a href={entry.href}>{entry.label}</a> : <strong>{entry.label}</strong>}
+          <span class="report-note"><span class="sr-only">. </span>{entry.note}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <p><a data-more href={page}>Buka halaman situasinya</a></p>
+  <form class="tool-form" data-tool-form>
+    <label class="field">
+      <span>{fieldLabel}</span>
+      {mode === "tautan" ? (
+        <input name="url" type="url" inputmode="url" autocomplete="off" maxlength="2000" required />
+      ) : (
+        <input name="berkas" type="file" required />
+      )}
+    </label>
+    <button class="button" type="submit">Cek</button>
+  </form>
+  <p class="mark-hint">{privacy}</p>
+  <noscript>
+    <p>Pengecekan daftar publik butuh skrip. Langkah di atas tetap bisa kamu baca.</p>
+  </noscript>
+  <template>
+    {Object.entries(lines).map(([key, text]) => <p data-k={key}>{text}</p>)}
+  </template>
+</article>
+
+<script>
+  const root = document.querySelector("[data-tool]");
+  if (root) {
+    const form = root.querySelector("[data-tool-form]");
+    const lines = Object.fromEntries(
+      [...root.querySelectorAll("template p")].map((node) => [node.dataset.k, node.textContent]),
+    );
+    const sentence = root.querySelector("[data-sentence]");
+    const actions = root.querySelector("[data-actions]");
+    const reports = root.querySelector("[data-reports]");
+    const more = root.querySelector("[data-more]");
+
+    function listItem(text) {
+      const item = document.createElement("li");
+      item.textContent = text;
+      return item;
+    }
+
+    function show(result) {
+      sentence.textContent = result.sentence || lines.error;
+      if (Array.isArray(result.action) && result.action.length > 0) {
+        actions.replaceChildren(...result.action.map(listItem));
+      }
+      if (Array.isArray(result.report)) {
+        reports.replaceChildren(
+          ...result.report.map((entry) => {
+            const item = document.createElement("li");
+            if (entry.href) {
+              const link = document.createElement("a");
+              link.href = entry.href;
+              link.rel = "noopener noreferrer";
+              link.textContent = entry.label;
+              item.append(link);
+            } else {
+              const strong = document.createElement("strong");
+              strong.textContent = entry.label;
+              item.append(strong);
+            }
+            const note = document.createElement("span");
+            note.className = "report-note";
+            note.textContent = entry.note;
+            item.append(note);
+            return item;
+          }),
+        );
+      }
+      if (result.page && more) more.setAttribute("href", result.page);
+      const path = location.pathname;
+      fetch(root.dataset.count, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ path, class: result.class }),
+      }).catch(() => {});
+    }
+
+    async function sha256(file) {
+      const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+      return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        let body;
+        if (root.dataset.tool === "berkas") {
+          const file = form.querySelector("input").files[0];
+          if (!file || file.size > 80 * 1024 * 1024 || !crypto.subtle) {
+            show({ class: "error", sentence: lines.hashError });
+            return;
+          }
+          body = { hash: await sha256(file) };
+        } else {
+          body = { url: form.querySelector("input").value };
+        }
+        const response = await fetch(root.dataset.endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!response.ok) {
+          show({ class: "error", sentence: root.dataset.tool === "berkas" ? lines.hashError : lines.linkError });
+          return;
+        }
+        show(await response.json());
+      } catch {
+        show({ class: "error", sentence: root.dataset.tool === "berkas" ? lines.hashError : lines.linkError });
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

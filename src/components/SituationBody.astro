@@ -1,0 +1,74 @@
+---
+interface Report {
+  label: string;
+  href?: string;
+  note: string;
+}
+
+interface Props {
+  lead: string;
+  action: string[];
+  why: string;
+  law: string;
+  already: string[];
+  report: Report[];
+  share: string;
+  shareHref: string;
+  pageHref?: string;
+  showMark?: boolean;
+  title?: string;
+}
+
+const { lead, action, why, law, already, report, share, shareHref, pageHref, showMark = false, title = "" } = Astro.props;
+---
+
+<p class="topic-lead">{lead}</p>
+<div class="do-now">
+  <h3>Lakukan ini sekarang</h3>
+  <ul class="action-list">
+    {action.map((step) => <li>{step}</li>)}
+  </ul>
+</div>
+<div class="if-late">
+  <h3>Kalau sudah terlanjur</h3>
+  <ul class="already-list">
+    {already.map((step) => <li>{step}</li>)}
+  </ul>
+  <ul class="report-list">
+    {
+      report.map((entry) => (
+        <li>
+          {entry.href ? <a href={entry.href}>{entry.label}</a> : <strong>{entry.label}</strong>}
+          <span class="report-note"><span class="sr-only">. </span>{entry.note}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+<div class="basis">
+  <h3>Dasar langkah ini</h3>
+  <p>{why}</p>
+  <p>{law}</p>
+</div>
+<p data-share-text>{share}</p>
+<p class="share-row">
+  {pageHref ? <a href={pageHref}>Buka halamannya</a> : null}
+  <a data-share href={shareHref} target="_blank" rel="noopener noreferrer">Kirim lewat WhatsApp</a>
+</p>
+{
+  showMark ? (
+    <div class="mark-row">
+      <button
+        type="button"
+        class="mark"
+        data-mark
+        role="checkbox"
+        aria-checked="false"
+        aria-label={`Saya mengerti, langkah ini sudah saya lakukan: ${title}`}
+      >
+        <span class="mark-box" aria-hidden="true" />
+        <span>Saya mengerti</span>
+      </button>
+    </div>
+  ) : null
+}

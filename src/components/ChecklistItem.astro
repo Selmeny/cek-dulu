@@ -1,4 +1,6 @@
 ---
+import SituationBody from "./SituationBody.astro";
+
 interface Report {
   label: string;
   href?: string;
@@ -11,6 +13,7 @@ interface Props {
     data: {
       title: string;
       lead: string;
+      share: string;
       action: string[];
       why: string;
       law: string;
@@ -19,10 +22,12 @@ interface Props {
     };
   };
   index: number;
+  shareHref: string;
+  pageHref: string;
 }
 
-const { item, index } = Astro.props;
-const { title, lead, action, why, law, already, report } = item.data;
+const { item, index, shareHref, pageHref } = Astro.props;
+const { title } = item.data;
 ---
 
 <details class="topic" data-topic={item.id}>
@@ -32,46 +37,6 @@ const { title, lead, action, why, law, already, report } = item.data;
     <span data-done-flag hidden>Sudah</span>
   </summary>
   <div class="topic-body">
-    <p class="topic-lead">{lead}</p>
-    <div class="do-now">
-      <h3>Lakukan ini sekarang</h3>
-      <ul class="action-list">
-        {action.map((step) => <li>{step}</li>)}
-      </ul>
-    </div>
-    <div class="if-late">
-      <h3>Kalau sudah terlanjur</h3>
-      <ul class="already-list">
-        {already.map((step) => <li>{step}</li>)}
-      </ul>
-      <ul class="report-list">
-        {
-          report.map((entry) => (
-            <li>
-              {entry.href ? <a href={entry.href}>{entry.label}</a> : <strong>{entry.label}</strong>}
-              <span class="report-note"><span class="sr-only">. </span>{entry.note}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-    <div class="basis">
-      <h3>Dasar langkah ini</h3>
-      <p>{why}</p>
-      <p>{law}</p>
-    </div>
-    <div class="mark-row">
-      <button
-        type="button"
-        class="mark"
-        data-mark
-        role="checkbox"
-        aria-checked="false"
-        aria-label={`Saya mengerti, langkah ini sudah saya lakukan: ${title}`}
-      >
-        <span class="mark-box" aria-hidden="true"></span>
-        <span>Saya mengerti</span>
-      </button>
-    </div>
+    <SituationBody {...item.data} title={title} shareHref={shareHref} pageHref={pageHref} showMark={true} />
   </div>
 </details>

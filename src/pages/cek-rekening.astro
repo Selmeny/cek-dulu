@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/href";
+import { sentences } from "../lib/sentences.mjs";
+import { loadSituations } from "../lib/situations";
+
+const situations = await loadSituations();
+const topic = situations.find((item) => item.id === "transfer-mendesak");
+---
+
+<Base title="Cek nomor tujuan" description={sentences.accountGuide}>
+  <article class="prose tool">
+    <h1>Cek nomor tujuan sebelum transfer</h1>
+    <p class="lead">{sentences.accountGuide}</p>
+    <p class="limit">{sentences.notGuarantee}</p>
+    <p>{sentences.accountWait}</p>
+    <p>Halaman ini tidak menyimpan nomor rekening. Laporan, kalau nanti dipasang, tetap laporan. Langkahnya tetap cek nama di aplikasi resmi.</p>
+    <div class="do-now">
+      <h2>Lakukan ini sekarang</h2>
+      <ul class="action-list">
+        {topic.data.action.map((step) => <li>{step}</li>)}
+      </ul>
+    </div>
+    <ul class="report-list">
+      {
+        topic.data.report.map((entry) => (
+          <li>
+            {entry.href ? <a href={entry.href}>{entry.label}</a> : <strong>{entry.label}</strong>}
+            <span class="report-note"><span class="sr-only">. </span>{entry.note}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p><a href={href("/situasi/transfer-mendesak")}>Buka halaman situasinya</a></p>
+  </article>
+</Base>

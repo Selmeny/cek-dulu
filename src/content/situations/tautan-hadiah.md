@@ -1,8 +1,11 @@
 ---
 title: "Link hadiah, paket, atau tagihan"
+searchTitle: "Link hadiah, paket, atau tagihan di chat"
+share: "Jangan buka link hadiah atau tagihan dari chat. Buka aplikasi resminya sendiri."
 lead: "Ada pesan soal hadiah, tagihan paket, atau file aplikasi yang harus segera dibuka."
 order: 3
 group: sedang
+checklist: true
 roles:
   - ponsel
   - uang

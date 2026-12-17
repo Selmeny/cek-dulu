@@ -1,8 +1,8 @@
 # Cek Dulu
 
-Static site in Bahasa Indonesia. A person who is not an IT worker picks one role and marks the minimum baseline for that role.
+Site in Bahasa Indonesia. A person who is not an IT worker picks one role and marks the minimum baseline for that role.
 
-The list is not a guarantee against every attack. Marks stay in the browser.
+The list is not a guarantee against every attack. Marks stay in the browser. Each situation also has a page that can be forwarded. The link check, the file hash, and the account guide use those same steps.
 
 ## Commands
 
@@ -10,12 +10,16 @@ The list is not a guarantee against every attack. Marks stay in the browser.
 npm install
 npm run dev
 npm run check
+npm run build
+npm start
 ```
 
-`npm run check` builds the site and checks the role checklists, the source links, and the store rules.
+`npm run check` builds the site and checks the role checklists, the situation pages, the tool limits, and the store rules.
+
+`npm start` serves the built site and the check routes. Put list keys in the host environment when you have them: `URLHAUS_AUTH_KEY`, `MALWAREBAZAAR_AUTH_KEY`, and `SAFE_BROWSING_KEY`.
 
 ## Publish
 
 GitHub Pages serves the site from `main` at `https://selmeny.github.io/cek-dulu/`.
 
-The site does not use an account, a stored form, or third-party analytics.
+The reader has no account. A gift has no set price. The gift path is filled in `src/data/support.mjs` when a QRIS code or an account number is ready. Page counts stay on the server. The site does not use an advertising network.

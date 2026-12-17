@@ -2,10 +2,12 @@
 import Base from "../layouts/Base.astro";
 import ChecklistItem from "../components/ChecklistItem.astro";
 import { roles } from "../data/roles";
-import { forRole, loadSituations } from "../lib/situations";
+import { forChecklist, forEvents, loadSituations } from "../lib/situations";
 import { href } from "../lib/href";
+import { shareHref } from "../lib/share.mjs";
 
 const situations = await loadSituations();
+const origin = Astro.site ?? "https://selmeny.github.io";
 const baseline = "Ini daftar minimum yang perlu kamu lakukan untuk jaga diri. Ini bukan jaminan aman dari semua serangan.";
 const doneLine = "Kamu selesai untuk peran ini.";
 const markHint =
@@ -43,7 +45,7 @@ const home = href("/");
                     <span data-role-progress hidden></span>
                   </span>
                   <span class="role-count">
-                    <span class="role-count-num">{forRole(situations, role.id).length}</span>
+                    <span class="role-count-num">{forChecklist(situations, role.id).length}</span>
                     <span class="role-count-label">langkah</span>
                   </span>
                 </a>
@@ -51,6 +53,14 @@ const home = href("/");
             ))
           }
         </ul>
+        <div class="tool-row">
+          <p>Ada tautan, berkas, atau nomor tujuan yang mencurigakan?</p>
+          <p class="foot-links">
+            <a href={href("/cek-tautan")}>Cek tautan</a>
+            <a href={href("/cek-berkas")}>Cek berkas</a>
+            <a href={href("/cek-rekening")}>Cek nomor tujuan</a>
+          </p>
+        </div>
       </div>
     </section>
     {
@@ -64,14 +74,36 @@ const home = href("/");
             <p class="mark-hint">{markHint}</p>
           </div>
           <div class="topic-list">
-            {forRole(situations, role.id).map((item, index) => (
-              <ChecklistItem item={item} index={index} />
+            {forChecklist(situations, role.id).map((item, index) => (
+              <ChecklistItem
+                item={item}
+                index={index}
+                shareHref={shareHref(item.data.share, new URL(href(`/situasi/${item.id}`), origin).href)}
+                pageHref={href(`/situasi/${item.id}`)}
+              />
             ))}
           </div>
           <div class="done-line" data-done-line>
             <p class="done-title">{doneLine}</p>
             <p class="limit">{baseline}</p>
           </div>
+          {
+            forEvents(situations, role.id).length > 0 && (
+              <div class="event-block" data-events>
+                <h2>Kalau ini terjadi</h2>
+                <p>Langkah di bawah ini di luar daftar minimum. Buka halamannya saat situasi itu kamu alami.</p>
+                <ul class="event-list">
+                  {forEvents(situations, role.id).map((item) => (
+                    <li>
+                      <a data-event={item.id} href={href(`/situasi/${item.id}`)}>
+                        {item.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
           <p class="sr-only" data-done-live aria-live="polite"></p>
         </section>
       ))

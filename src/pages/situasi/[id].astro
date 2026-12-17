@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import SituationBody from "../../components/SituationBody.astro";
+import { href } from "../../lib/href";
+import { shareHref } from "../../lib/share.mjs";
+import { loadSituations } from "../../lib/situations";
+
+export async function getStaticPaths() {
+  const items = await loadSituations();
+  return items.map((item) => ({ params: { id: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const origin = Astro.site ?? "https://selmeny.github.io";
+const pageUrl = new URL(href(`/situasi/${item.id}`), origin).href;
+const limit = "Ini langkah untuk situasi ini. Ini bukan jaminan aman dari semua serangan.";
+---
+
+<Base title={item.data.searchTitle} description={item.data.lead}>
+  <article class="prose situation">
+    <p><a href={href("/")}>Pilih peran</a></p>
+    <h1>{item.data.title}</h1>
+    <p class="limit">{limit}</p>
+    <SituationBody {...item.data} shareHref={shareHref(item.data.share, pageUrl)} />
+    <p>Centang ada di daftar peran pada halaman depan. Centang itu tinggal di ponsel ini.</p>
+    <p>
+      Kamu juga bisa <a href={href("/cek-tautan")}>cek tautan</a>, <a href={href("/cek-berkas")}>cek berkas</a>, atau <a href={href("/cek-rekening")}>cek nomor tujuan</a>.
+    </p>
+  </article>
+</Base>

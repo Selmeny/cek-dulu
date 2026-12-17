@@ -1,0 +1,35 @@
+---
+import Base from "../layouts/Base.astro";
+import { href } from "../lib/href";
+---
+
+<Base
+  title="Panduan sesi"
+  description="Dua sesi 45 menit. Satu untuk sekolah. Satu untuk kelompok penjual."
+>
+  <article class="prose">
+    <h1>Panduan sesi</h1>
+    <p class="lead">Setiap sesi berjalan 45 menit. Peserta membuka situs ini di ponsel. Tidak ada akun dan tidak ada pemasangan aplikasi.</p>
+    <p class="limit">Ini daftar minimum yang perlu kamu lakukan untuk jaga diri. Ini bukan jaminan aman dari semua serangan.</p>
+
+    <h2>Sesi sekolah</h2>
+    <ol>
+      <li>Menit 0. Peserta membuka halaman depan dan memilih Pelajar atau mahasiswa.</li>
+      <li>Menit 5. Buka langkah kode WhatsApp. Minta satu orang cerita, tanpa menyebut nama pengirim, saat ada yang minta kode.</li>
+      <li>Menit 15. Buka <a href={href("/situasi/lowongan-palsu")}>halaman lowongan</a>. Baca tiga langkah. Peserta menandai kalimat yang akan mereka kirim ke teman.</li>
+      <li>Menit 25. Buka langkah kata sandi dan langkah akun sekolah. Cek apakah pemulihan akun memakai nomor sendiri.</li>
+      <li>Menit 35. Setiap peserta mengirim satu halaman lewat tombol WhatsApp kepada satu teman.</li>
+      <li>Menit 40. Baca kalimat batas di atas. Sesi selesai. Tidak ada sertifikat.</li>
+    </ol>
+
+    <h2>Sesi kelompok penjual</h2>
+    <ol>
+      <li>Menit 0. Peserta membuka halaman depan dan memilih peran yang menyimpan data orang.</li>
+      <li>Menit 5. Buka langkah data orang lain. Sepakati bahwa foto KTP dan PIN tidak diminta di chat.</li>
+      <li>Menit 15. Buka langkah belanja online. Ulangi aturan bayar di dalam aplikasi.</li>
+      <li>Menit 25. Buka <a href={href("/situasi/akun-dompet")}>halaman akun dompet</a>. Latih kalimat tolak untuk orang yang mengaku petugas.</li>
+      <li>Menit 35. Baca batas 3 x 24 jam kalau data pembeli terbaca orang lain. Tunjuk siapa yang menulis kabar itu.</li>
+      <li>Menit 40. Setiap peserta mengirim halaman data orang lain ke satu admin chat. Baca kalimat batas. Sesi selesai.</li>
+    </ol>
+  </article>
+</Base>

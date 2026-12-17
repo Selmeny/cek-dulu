@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import ToolCheck from "../components/ToolCheck.astro";
+import { sentences } from "../lib/sentences.mjs";
+import { loadSituations } from "../lib/situations";
+
+const situations = await loadSituations();
+const topic = situations.find((item) => item.id === "tautan-hadiah");
+const lines = {
+  linkListed: sentences.linkListed,
+  linkUnlisted: sentences.linkUnlisted,
+  linkError: sentences.linkError,
+  linkInstaller: sentences.linkInstaller,
+  linkDisguise: sentences.linkDisguise,
+  linkPattern: sentences.linkPattern,
+  hashError: sentences.hashError,
+};
+---
+
+<Base title="Cek tautan" description={sentences.linkUnlisted}>
+  <ToolCheck
+    mode="tautan"
+    heading="Cek tautan sebelum dibuka"
+    lead="Tempel tautan yang kamu terima. Hasilnya mengarah ke langkah yang sudah ditulis."
+    privacy="Kalau daftar publik dicek, yang dikirim cuma alamat tanpa bagian setelah tanda tanya. Situs ini tidak menyimpan tautan itu."
+    fieldLabel="Tautan"
+    topic={topic}
+    lines={lines}
+  />
+</Base>

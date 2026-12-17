@@ -1,8 +1,11 @@
 ---
 title: "Nomor baru mengaku keluarga"
-lead: "Chat atau telepon dari nomor baru bilang dia anak, orang tua, atau teman, lalu minta uang."
+searchTitle: "Nomor baru mengaku keluarga dan minta uang"
+share: "Nomor baru yang mengaku keluarga belum tentu keluarga. Telepon nomor lama dulu."
+lead: "Chat, telepon, atau suara dari nomor baru bilang dia keluarga, lalu minta uang."
 order: 2
 group: sedang
+checklist: true
 roles:
   - ponsel
   - ortu
@@ -10,7 +13,8 @@ action:
   - "Jangan transfer."
   - "Telepon nomor lama yang sudah kamu simpan. Jangan balas ke nomor baru untuk memastikan."
   - "Tanya hal yang hanya keluarga kamu yang tahu. Jangan tanya yang jawabannya ada di media sosial."
-why: "Penipu pakai nama keluarga karena kamu ingin cepat menolong. NIST CSF 2.0 PR.AT-01 bicara soal kemampuan kenali tipuan lewat cerita. Cek lewat nomor lama memutus cerita yang terburu-buru."
+  - "Kalau suara atau videonya mirip keluarga, tetap telepon nomor lama. Jangan lanjut di nomor yang baru menghubungi."
+why: "Penipu pakai nama keluarga karena kamu ingin cepat menolong. Suara atau video yang mirip bisa rekaman. NIST CSF 2.0 PR.AT-01 bicara soal kemampuan kenali tipuan lewat cerita. Telepon ke nomor lama memutus cerita itu, termasuk saat suaranya terasa kenal."
 already:
   - "Berhenti kirim uang tambahan."
   - "Hubungi bank atau dompet digital lewat aplikasi resminya, atau lewat nomor yang tercetak di kartu. Jangan pakai nomor yang ada di chat."

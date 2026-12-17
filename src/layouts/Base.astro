@@ -59,7 +59,18 @@ function onPage(path: string) {
       <p class="foot-links">
         <a href={href("/sumber")} aria-current={onPage("/sumber") ? "page" : undefined}>Sumber</a>
         <a href={href("/tentang")} aria-current={onPage("/tentang") ? "page" : undefined}>Tentang situs ini</a>
+        <a href={href("/dukung")} aria-current={onPage("/dukung") ? "page" : undefined}>Dukung</a>
       </p>
     </footer>
+    <script>
+      import { href } from "../lib/href";
+
+      const endpoint = href("/api/hitung");
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ path: location.pathname }),
+      }).catch(() => {});
+    </script>
   </body>
 </html>
