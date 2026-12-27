@@ -69,6 +69,7 @@ async function settle(jobs) {
   if (jobs.length === 0) return { checked: false, hit: false };
   const results = await Promise.allSettled(jobs);
   const fulfilled = results.filter((result) => result.status === "fulfilled");
-  if (fulfilled.length === 0) return { checked: false, hit: false };
-  return { checked: true, hit: fulfilled.some((result) => result.value === true) };
+  if (fulfilled.some((result) => result.value === true)) return { checked: true, hit: true };
+  if (fulfilled.length < jobs.length) return { checked: false, hit: false };
+  return { checked: true, hit: false };
 }

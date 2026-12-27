@@ -76,9 +76,11 @@ const page = href(`/situasi/${topic.id}`);
   const root = document.querySelector("[data-tool]");
   if (root) {
     const form = root.querySelector("[data-tool-form]");
+    const template = root.querySelector("template");
     const lines = Object.fromEntries(
-      [...root.querySelectorAll("template p")].map((node) => [node.dataset.k, node.textContent]),
+      [...(template ? template.content.querySelectorAll("p") : [])].map((node) => [node.dataset.k, node.textContent]),
     );
+    const failureLine = root.dataset.tool === "berkas" ? lines.hashError : lines.linkError;
     const sentence = root.querySelector("[data-sentence]");
     const actions = root.querySelector("[data-actions]");
     const reports = root.querySelector("[data-reports]");
@@ -91,7 +93,7 @@ const page = href(`/situasi/${topic.id}`);
     }
 
     function show(result) {
-      sentence.textContent = result.sentence || lines.error;
+      sentence.textContent = result.sentence || failureLine;
       if (Array.isArray(result.action) && result.action.length > 0) {
         actions.replaceChildren(...result.action.map(listItem));
       }

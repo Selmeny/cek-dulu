@@ -13,6 +13,7 @@ import {
   roleFromSearch,
 } from "../src/lib/checklist.mjs";
 import { checkHash, checkLink, classifyHash, classifyLink, lookupAccount } from "../src/lib/checks.mjs";
+import { askUrlLists } from "../src/lib/lists.mjs";
 import { routeOf } from "../src/lib/http.mjs";
 import { nextSituation, recordCount, emptyCounts } from "../src/lib/counts.mjs";
 import { sentences } from "../src/lib/sentences.mjs";
@@ -331,6 +332,26 @@ if (unknownHash.class !== "unlisted" || unknownHash.sentence !== sentences.hashU
 if (downHash.class !== "error") fail("Unread hash list sentence is wrong.");
 if (classifyLink("https://evil.example/app.apk").reason !== "installer") fail("Pattern match missed an installer.");
 if (classifyHash(hash, new Set([hash])).class !== "listed") fail("Hash set miss.");
+const listsEnv = { URLHAUS_AUTH_KEY: "k", SAFE_BROWSING_KEY: "k" };
+const emptyList = () => Promise.resolve(new Response("{}", { status: 200 }));
+const downUrlhaus = (url) => (String(url).includes("urlhaus") ? Promise.reject(new Error("down")) : emptyList());
+const partialAsk = await askUrlLists("https://example.com/", listsEnv, downUrlhaus);
+if (partialAsk.checked || partialAsk.hit) fail("A failed list returned a clean miss.");
+const hitList = (url) =>
+  String(url).includes("urlhaus")
+    ? Promise.reject(new Error("down"))
+    : Promise.resolve(new Response(JSON.stringify({ matches: [{}] }), { status: 200 }));
+const hitAsk = await askUrlLists("https://example.com/", listsEnv, hitList);
+if (!hitAsk.checked || !hitAsk.hit) fail("A list hit was lost when another list failed.");
+const cleanList = (url) =>
+  Promise.resolve(
+    new Response(
+      JSON.stringify(String(url).includes("urlhaus") ? { query_status: "no_results" } : { matches: [] }),
+      { status: 200 },
+    ),
+  );
+const cleanAsk = await askUrlLists("https://example.com/", listsEnv, cleanList);
+if (!cleanAsk.checked || cleanAsk.hit) fail("A clean miss from all lists was not a miss.");
 const guide = lookupAccount("1234567890", accountSource);
 const forced = lookupAccount("1234567890", {
   enabled: false,
