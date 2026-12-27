@@ -1,10 +1,12 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize, sep } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleApi, siteBase } from "../src/lib/http.mjs";
 
 const root = fileURLToPath(new URL("../dist/", import.meta.url));
+const rootDir = resolve(root);
+const rootLimit = rootDir + sep;
 const types = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -20,14 +22,13 @@ function localPath(pathname) {
   const stripped = pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\//, "");
   const safe = normalize(stripped).replace(/^(\.\.(\/|\\|$))+/, "");
   const full = join(root, safe);
-  const limit = root.endsWith(sep) ? root : root + sep;
-  if (full !== root && !full.startsWith(limit)) return "";
+  if (full !== rootDir && !full.startsWith(rootLimit)) return "";
   return full;
 }
 
-function sendFile(res, file) {
+function sendFile(res, file, status = 200) {
   const type = types[extname(file)] ?? "application/octet-stream";
-  res.statusCode = 200;
+  res.statusCode = status;
   res.setHeader("Content-Type", type);
   createReadStream(file).pipe(res);
 }
@@ -45,17 +46,36 @@ const server = createServer(async (req, res) => {
       return;
     }
     const url = new URL(req.url ?? "/", `http://${host}`);
+    const base = siteBase();
+    if (url.pathname === base.replace(/\/$/, "")) {
+      res.statusCode = 301;
+      res.setHeader("Location", `${base}${url.search}`);
+      res.end();
+      return;
+    }
     let file = localPath(url.pathname);
     if (!file) {
       res.statusCode = 404;
       res.end("Halaman ini tidak ketemu");
       return;
     }
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
-    if (!existsSync(file)) file = join(root, "404.html");
+    if (existsSync(file) && statSync(file).isDirectory()) {
+      if (!url.pathname.endsWith("/")) {
+        res.statusCode = 301;
+        res.setHeader("Location", `${url.pathname}/${url.search}`);
+        res.end();
+        return;
+      }
+      file = join(file, "index.html");
+    }
     if (!existsSync(file)) {
-      res.statusCode = 404;
-      res.end("Halaman ini tidak ketemu");
+      file = join(root, "404.html");
+      if (!existsSync(file)) {
+        res.statusCode = 404;
+        res.end("Halaman ini tidak ketemu");
+        return;
+      }
+      sendFile(res, file, 404);
       return;
     }
     sendFile(res, file);
@@ -75,6 +95,7 @@ async function nodeRequest(req, host) {
     if (typeof value === "string") headers.set(key, value);
     else if (Array.isArray(value)) headers.set(key, value.join(", "));
   }
+  headers.set("x-cek-dulu-peer", req.socket?.remoteAddress ?? "");
   const method = req.method ?? "GET";
   const url = `http://${host}${req.url}`;
   if (method === "GET" || method === "HEAD") return new Request(url, { method, headers });

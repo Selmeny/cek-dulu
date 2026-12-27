@@ -16,7 +16,7 @@ npm start
 
 `npm run check` builds the site and checks the role checklists, the situation pages, the tool limits, and the store rules.
 
-`npm start` serves the built site and the check routes. Put list keys in the host environment when you have them: `URLHAUS_AUTH_KEY`, `MALWAREBAZAAR_AUTH_KEY`, and `SAFE_BROWSING_KEY`.
+`npm start` serves the built site and the check routes. Put list keys in the host environment when you have them: `URLHAUS_AUTH_KEY`, `MALWAREBAZAAR_AUTH_KEY`, and `SAFE_BROWSING_KEY`. Set `TRUST_PROXY=1` only when a reverse proxy in front of the server sets `x-forwarded-for`.
 
 ## Publish
 

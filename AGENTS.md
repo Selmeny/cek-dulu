@@ -35,4 +35,4 @@ npm run build
 npm start
 ```
 
-List keys stay in the host environment: `URLHAUS_AUTH_KEY`, `MALWAREBAZAAR_AUTH_KEY`, and `SAFE_BROWSING_KEY`.
+List keys stay in the host environment: `URLHAUS_AUTH_KEY`, `MALWAREBAZAAR_AUTH_KEY`, and `SAFE_BROWSING_KEY`. The rate limit uses the client socket address. Set `TRUST_PROXY=1` only when a reverse proxy sets `x-forwarded-for`.

@@ -31,6 +31,7 @@ async function toRequest(req) {
     if (typeof value === "string") headers.set(key, value);
     else if (Array.isArray(value)) headers.set(key, value.join(", "));
   }
+  headers.set("x-cek-dulu-peer", req.socket?.remoteAddress ?? "");
   const method = req.method ?? "GET";
   if (method === "GET" || method === "HEAD") return new Request(url, { method, headers });
   const chunks = [];
