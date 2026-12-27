@@ -36,9 +36,15 @@ export function allow(key, now = Date.now()) {
 }
 
 function clientKey(request, route) {
+  const peer = request.headers.get("x-cek-dulu-peer") ?? "";
   const forwarded = request.headers.get("x-forwarded-for") ?? "";
-  const ip = forwarded.split(",")[0].trim() || "local";
-  return digest(`${route}|${ip}`);
+  const trustProxy = /^(1|true|yes)$/i.test(process.env.TRUST_PROXY ?? "");
+  let ip = peer;
+  if (trustProxy && forwarded) {
+    const parts = forwarded.split(",").map((part) => part.trim()).filter(Boolean);
+    ip = parts.at(-1) ?? peer;
+  }
+  return digest(`${route}|${ip || "local"}`);
 }
 
 function json(body, status = 200) {
@@ -101,6 +107,7 @@ export async function handleApi(request) {
   const route = routeOf(url.pathname);
   if (!route) return null;
   if (route === "hitung" && request.method === "GET") {
+    if (!allow(clientKey(request, route))) return json({ class: "error" }, 429);
     const counts = readCounts(countsFile);
     const events = loadTopics().filter((topic) => topic.checklist === false);
     return json({ next: nextSituation(counts, events, siteBase()) });
