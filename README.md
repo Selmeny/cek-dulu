@@ -2,7 +2,7 @@
 
 Site in Bahasa Indonesia. A person who is not an IT worker picks one role and marks the minimum baseline for that role.
 
-The list is not a guarantee against every attack. Marks stay in the browser. Each situation also has a page that can be forwarded. The link check, the file hash, and the account guide use those same steps. The simple link rules run in the browser on the static site. The public list lookup and the file hash run on the server. The public list lookup needs the Node server with list keys.
+The list is not a guarantee against every attack. Marks stay in the browser. Each situation also has a page that can be forwarded. The link check, the file hash, and the account guide use those same steps. The simple link rules run in the browser on the static site. The browser computes the file hash. The server handles the hash lookup and the public list lookup. The public list lookup needs the Node server with list keys.
 
 ## Commands
 

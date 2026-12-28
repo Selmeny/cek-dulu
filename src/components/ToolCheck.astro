@@ -79,7 +79,7 @@ const page = href(`/situasi/${topic.id}`);
   <template>
     {Object.entries(lines).map(([key, text]) => <p data-k={key}>{text}</p>)}
   </template>
-  <script is:inline type="application/json" data-situations set:html={JSON.stringify(situations)}></script>
+  <script is:inline type="application/json" data-situations set:html={JSON.stringify(situations).replace(/</g, "\\u003c")}></script>
 </article>
 
 <script>
