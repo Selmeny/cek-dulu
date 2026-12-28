@@ -2,7 +2,7 @@
 
 Site in Bahasa Indonesia. A person who is not an IT worker picks one role and marks the minimum baseline for that role.
 
-The list is not a guarantee against every attack. Marks stay in the browser. Each situation also has a page that can be forwarded. The link check, the file hash, and the account guide use those same steps.
+The list is not a guarantee against every attack. Marks stay in the browser. Each situation also has a page that can be forwarded. The link check, the file hash, and the account guide use those same steps. The simple link rules run in the browser on the static site. The public list lookup and the file hash run on the server. The public list lookup needs the Node server with list keys.
 
 ## Commands
 
@@ -16,7 +16,7 @@ npm start
 
 `npm run check` builds the site and checks the role checklists, the situation pages, the tool limits, and the store rules.
 
-`npm start` serves the built site and the check routes. Put list keys in the host environment when you have them: `URLHAUS_AUTH_KEY`, `MALWAREBAZAAR_AUTH_KEY`, and `SAFE_BROWSING_KEY`. Set `TRUST_PROXY=1` only when a reverse proxy in front of the server sets `x-forwarded-for`.
+`npm start` serves the built site and the check routes. The public list lookup needs the Node server with list keys in the host environment: `URLHAUS_AUTH_KEY`, `MALWAREBAZAAR_AUTH_KEY`, and `SAFE_BROWSING_KEY`. Set `TRUST_PROXY=1` only when a reverse proxy in front of the server sets `x-forwarded-for`.
 
 ## Publish
 

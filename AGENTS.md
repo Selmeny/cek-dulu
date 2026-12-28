@@ -4,7 +4,7 @@ Cek Dulu is a Bahasa Indonesia site for a person who is not an IT worker. The ho
 
 Each situation has its own page, a search title, and one WhatsApp sentence. Event pages stay off the checklist. The current baseline topics stay on the checklist.
 
-The link check and the file hash run on the site server. The file stays on the phone. When a list key is in the host environment, the server sends a hash, or the address without the query string, to a public list. The server does not store the raw link, the file, or the account number. A list hit is a warning. A miss still leads to the careful action. The account page gives the transfer steps. A report count stays off until a cited source and a legal review are in place.
+The simple link rules run in the browser on the static site. The public list lookup and the file hash run on the server. The file stays on the phone. The public list lookup needs the Node server with list keys in the host environment. The server sends a hash, or the address without the query string, to a public list. The server does not store the raw link, the file, or the account number. A list hit is a warning. A miss still leads to the careful action. The account page gives the transfer steps. A report count stays off until a cited source and a legal review are in place.
 
 A gift is any amount the donor chooses. The gift path appears after a QRIS code or an account number is added in `src/data/support.mjs`. The gift buys no locked page. Page counts stay on the server: page, day, and tool result class. There is no advertising network and no reader profile.
 
@@ -28,7 +28,7 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`. The dev server exposes the check routes.
 
-The static pages can stay on GitHub Pages. The checks need the Node server:
+The static pages can stay on GitHub Pages. The simple link rules run in the browser there. The public list lookup and the file hash need the Node server:
 
 ```
 npm run build

@@ -8,6 +8,14 @@ interface Report {
   note: string;
 }
 
+interface Situation {
+  id: string;
+  title: string;
+  action: string[];
+  report: { label: string; href: string; note: string }[];
+  page: string;
+}
+
 interface Props {
   mode: "tautan" | "berkas";
   heading: string;
@@ -22,10 +30,11 @@ interface Props {
       report: Report[];
     };
   };
+  situations: Situation[];
   lines: Record<string, string>;
 }
 
-const { mode, heading, lead, privacy, fieldLabel, topic, lines } = Astro.props;
+const { mode, heading, lead, privacy, fieldLabel, topic, situations, lines } = Astro.props;
 const endpoint = href(mode === "tautan" ? "/api/tautan" : "/api/berkas");
 const countEndpoint = href("/api/hitung");
 const page = href(`/situasi/${topic.id}`);
@@ -70,9 +79,12 @@ const page = href(`/situasi/${topic.id}`);
   <template>
     {Object.entries(lines).map(([key, text]) => <p data-k={key}>{text}</p>)}
   </template>
+  <script is:inline type="application/json" data-situations set:html={JSON.stringify(situations)}></script>
 </article>
 
 <script>
+  import { classifyLink } from "../lib/checks.mjs";
+
   const root = document.querySelector("[data-tool]");
   if (root) {
     const form = root.querySelector("[data-tool-form]");
@@ -85,6 +97,22 @@ const page = href(`/situasi/${topic.id}`);
     const actions = root.querySelector("[data-actions]");
     const reports = root.querySelector("[data-reports]");
     const more = root.querySelector("[data-more]");
+    const situations = Object.fromEntries(
+      JSON.parse(root.querySelector("[data-situations]")?.textContent ?? "[]").map((item) => [item.id, item]),
+    );
+
+    function answerFrom(result) {
+      const topic = situations[result.situation];
+      return {
+        class: result.class,
+        sentence: result.sentence,
+        situation: result.situation,
+        title: topic?.title ?? "",
+        action: topic?.action ?? [],
+        report: topic?.report ?? [],
+        page: topic?.page ?? "",
+      };
+    }
 
     function listItem(text) {
       const item = document.createElement("li");
@@ -148,7 +176,13 @@ const page = href(`/situasi/${topic.id}`);
           }
           body = { hash: await sha256(file) };
         } else {
-          body = { url: form.querySelector("input").value };
+          const value = form.querySelector("input").value;
+          const result = classifyLink(value, new Set(), { listChecked: false });
+          if (result.reason !== "list-down") {
+            show(answerFrom(result));
+            return;
+          }
+          body = { url: value };
         }
         const response = await fetch(root.dataset.endpoint, {
           method: "POST",
