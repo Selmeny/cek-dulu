@@ -301,6 +301,23 @@ if (linkPage.includes("Jalur hadiah") || filePage.includes("Jalur hadiah") || ac
   fail("A tool result page asks for a gift.");
 }
 if (!accountPage.includes("tidak menyimpan nomor rekening")) fail("Account page does not say it keeps no number.");
+if (!linkPage.includes("data-situations")) fail("Link page is missing the local situation data.");
+const situationsMatch = linkPage.match(/<script[^>]*data-situations[^>]*>([\s\S]*?)<\/script>/);
+if (!situationsMatch) {
+  fail("Link page is missing the embedded situation JSON.");
+} else {
+  let localSituations = [];
+  try {
+    localSituations = JSON.parse(situationsMatch[1]);
+  } catch {
+    fail("Link page embedded situation data is not JSON.");
+  }
+  for (const id of ["tautan-hadiah", "lowongan-palsu", "tagihan-palsu"]) {
+    if (!localSituations.some((item) => item.id === id)) {
+      fail(`Link page embedded situation data is missing ${id}.`);
+    }
+  }
+}
 
 const listed = await checkLink("https://evil.example/phish", { ask: async () => ({ checked: true, hit: true }) });
 const unknown = await checkLink("https://example.com/berita", { ask: async () => ({ checked: true, hit: false }) });
@@ -331,6 +348,18 @@ if (listedHash.class !== "listed" || listedHash.sentence !== sentences.hashListe
 if (unknownHash.class !== "unlisted" || unknownHash.sentence !== sentences.hashUnlisted) fail("Unknown hash sentence is wrong.");
 if (downHash.class !== "error") fail("Unread hash list sentence is wrong.");
 if (classifyLink("https://evil.example/app.apk").reason !== "installer") fail("Pattern match missed an installer.");
+const localInstaller = classifyLink("https://evil.example/app.apk", new Set(), { listChecked: false });
+if (localInstaller.class !== "listed" || localInstaller.reason !== "installer") {
+  fail("Local installer rule is wrong.");
+}
+const localPattern = classifyLink("https://promo.example/hadiah-gratis", new Set(), { listChecked: false });
+if (localPattern.class !== "listed" || localPattern.reason !== "pattern" || localPattern.situation !== "tautan-hadiah") {
+  fail("Local pattern rule is wrong.");
+}
+const localDown = classifyLink("https://example.com/berita", new Set(), { listChecked: false });
+if (localDown.class !== "error" || localDown.reason !== "list-down") {
+  fail("Local unlisted link was not marked list-down.");
+}
 if (classifyHash(hash, new Set([hash])).class !== "listed") fail("Hash set miss.");
 const listsEnv = { URLHAUS_AUTH_KEY: "k", SAFE_BROWSING_KEY: "k" };
 const emptyList = () => Promise.resolve(new Response("{}", { status: 200 }));

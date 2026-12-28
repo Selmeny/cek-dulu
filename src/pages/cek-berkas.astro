@@ -1,11 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
 import ToolCheck from "../components/ToolCheck.astro";
+import { href } from "../lib/href";
 import { sentences } from "../lib/sentences.mjs";
 import { loadSituations } from "../lib/situations";
 
 const situations = await loadSituations();
 const topic = situations.find((item) => item.id === "tautan-hadiah");
+const ruleSituations = situations
+  .filter((item) => ["tautan-hadiah", "lowongan-palsu", "tagihan-palsu"].includes(item.id))
+  .map((item) => ({
+    id: item.id,
+    title: item.data.title,
+    action: item.data.action,
+    report: item.data.report.map((entry) => ({ label: entry.label, href: entry.href ?? "", note: entry.note })),
+    page: href(`/situasi/${item.id}`),
+  }));
 const lines = {
   hashListed: sentences.hashListed,
   hashUnlisted: sentences.hashUnlisted,
@@ -22,6 +32,7 @@ const lines = {
     privacy="Berkas tetap di ponsel ini. Yang dikirim cuma hash. Situs ini tidak menyimpan berkas."
     fieldLabel="Berkas"
     topic={topic}
+    situations={ruleSituations}
     lines={lines}
   />
 </Base>
